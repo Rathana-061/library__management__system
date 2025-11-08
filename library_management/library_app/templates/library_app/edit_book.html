@@ -1,0 +1,521 @@
+{% extends 'library_app/base.html' %}
+{% load static %}
+
+{% block title %}Edit Book • Library Management System{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #4f46e5;
+        --primary-dark: #4338ca;
+        --success: #10b981;
+        --danger: #ef4444;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --radius: 1rem;
+        --radius-xl: 1.5rem;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #eef2ff 0%, #f8faff 100%);
+        min-height: 100vh;
+        color: var(--gray-800);
+    }
+
+    .container {
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+        font-size: 2.75rem;
+        font-weight: 800;
+        background: linear-gradient(to right, var(--primary), #6366f1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .header p {
+        margin-top: 0.75rem;
+        font-size: 1.125rem;
+        color: var(--gray-600);
+    }
+
+    .header p span {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-2xl);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 2.5rem;
+        overflow: hidden;
+    }
+
+    .image-section {
+        background: linear-gradient(to right, #eef2ff, #e0e7ff);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        border: 1px solid #c7d2fe;
+        margin-bottom: 2rem;
+    }
+
+    .image-label {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #4c1d95;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .image-upload-area {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    @media (min-width: 768px) {
+        .image-upload-area {
+            flex-direction: row;
+            align-items: flex-start;
+        }
+    }
+
+    .image-preview {
+        position: relative;
+        width: 12rem;
+        height: 16rem;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+        border: 4px solid white;
+        transition: var(--transition);
+    }
+
+    .image-preview:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .image-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .image-preview .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        opacity: 0;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .image-preview:hover .overlay {
+        opacity: 1;
+    }
+
+    .no-image {
+        width: 12rem;
+        height: 16rem;
+        background: linear-gradient(to bottom right, #e5e7eb, #d1d5db);
+        border-radius: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray-500);
+        border: 4px dashed #9ca3af;
+        font-size: 0.875rem;
+    }
+
+    .no-image svg {
+        width: 3.5rem;
+        height: 3.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .file-input-wrapper {
+        flex: 1;
+        width: 100%;
+    }
+
+    .file-input {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 0;
+        font-size: 0.875rem;
+        color: var(--gray-700);
+        cursor: pointer;
+    }
+
+    .file-input::-webkit-file-upload-button {
+        visibility: hidden;
+    }
+
+    .file-input::before {
+        content: 'Choose New Cover';
+        display: inline-block;
+        background: linear-gradient(to right, var(--primary), #6366f1);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 9999px;
+        font-weight: 700;
+        font-size: 0.875rem;
+        cursor: pointer;
+        margin-right: 1rem;
+        transition: var(--transition);
+    }
+
+    .file-input:hover::before {
+        background: linear-gradient(to right, var(--primary-dark), #5850ec);
+        transform: translateY(-1px);
+    }
+
+    .file-input:active::before {
+        transform: translateY(0);
+    }
+
+    .file-hint {
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        color: var(--gray-600);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-group label span {
+        color: var(--danger);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: 0.75rem;
+        background-color: #fafafa;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .form-control:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .availability-section {
+        margin-bottom: 2rem;
+    }
+
+    .availability-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 1rem;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 2rem;
+        background-color: var(--gray-50);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .radio-item {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .radio-item input {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-right: 0.75rem;
+        accent-color: currentColor;
+        cursor: pointer;
+    }
+
+    .radio-item span {
+        font-size: 1.125rem;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .radio-item.available {
+        color: var(--success);
+    }
+
+    .radio-item.available input {
+        accent-color: var(--success);
+    }
+
+    .radio-item.issued {
+        color: var(--danger);
+    }
+
+    .radio-item.issued input {
+        accent-color: var(--danger);
+    }
+
+    .radio-item:hover span {
+        transform: translateX(2px);
+    }
+
+    .btn-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--gray-200);
+    }
+
+    @media (min-width: 640px) {
+        .btn-group {
+            flex-direction: row;
+            justify-content: flex-end;
+        }
+    }
+
+    .btn {
+        padding: 0.875rem 2rem;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 0.75rem;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-cancel {
+        background-color: white;
+        color: var(--gray-700);
+        border: 2px solid var(--gray-300);
+    }
+
+    .btn-cancel:hover {
+        background-color: var(--gray-100);
+        border-color: var(--gray-400);
+        transform: translateY(-1px);
+    }
+
+    .btn-submit {
+        background: linear-gradient(to right, var(--primary), #6366f1);
+        color: white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-submit:hover {
+        background: linear-gradient(to right, var(--primary-dark), #5850ec);
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0) scale(0.98);
+    }
+</style>
+
+<div class="container" style="width: 40%"">
+    <!-- Header -->
+    <div class="header">
+        <h1>Edit Book</h1>
+        <p>Refine the details of <span>"{{ book.title }}"</span></p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+        <form method="POST" enctype="multipart/form-data" id="editBookForm">
+            {% csrf_token %}
+
+            {% comment %} <!-- Image Upload Section -->
+            <div class="image-section">
+                <label class="image-label">Book Cover</label>
+                <div class="image-upload-area">
+                    <!-- Preview -->
+                    <div id="imagePreviewContainer" class="image-preview">
+                        {% if book.image and book.image.url %}
+                            <img src="{{ book.image.url }}" id="currentImage" alt="Current book cover">
+                            <div class="overlay">Change Image</div>
+                        {% else %}
+                            <div class="no-image">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span>No Cover</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Upload Input -->
+                    <div class="file-input-wrapper">
+                        <input type="file" name="image" accept="image/*" id="id_image" class="file-input">
+                        <p class="file-hint">
+                            <strong>Tip:</strong> JPG, PNG, or WebP • Max 5MB • Leave empty to keep current.
+                        </p>
+                    </div>
+                </div>
+            </div> {% endcomment %}
+
+            <!-- Form Fields Grid -->
+            <div class="form-grid">
+                <!-- Title -->
+                <div class="form-group">
+                    <label for="title">Book Title <span>*</span></label>
+                    <input type="text" name="title" id="title" value="{{ book.title }}" class="form-control" required>
+                </div>
+
+                <!-- Author -->
+                <div class="form-group">
+                    <label for="author">Author <span>*</span></label>
+                    <input type="text" name="author" id="author" value="{{ book.author }}" class="form-control" required>
+                </div>
+
+                <!-- ISBN -->
+                <div class="form-group">
+                    <label for="isbn">ISBN <span>*</span></label>
+                    <input type="text" name="isbn" id="isbn" value="{{ book.isbn }}" class="form-control" required>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" name="category" id="category" value="{{ book.category }}" class="form-control">
+                </div>
+            </div>
+
+            <!-- Availability -->
+            <div class="availability-section">
+                <label class="availability-label">Availability Status</label>
+                <div class="radio-group">
+                    <label class="radio-item available">
+                        <input type="radio" name="is_available" value="True" {% if book.is_available %}checked{% endif %}>
+                        <span>Available</span>
+                    </label>
+                    <label class="radio-item issued">
+                        <input type="radio" name="is_available" value="False" {% if not book.is_available %}checked{% endif %}>
+                        <span>Issued</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <a href="{% url 'book_list' %}" class="btn btn-cancel">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-submit">
+                    Update Book
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Live Image Preview Script -->
+<script>
+    document.getElementById('id_image').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const container = document.getElementById('imagePreviewContainer');
+        const currentImg = document.getElementById('currentImage');
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                let img = currentImg;
+                if (!img) {
+                    img = document.createElement('img');
+                    img.id = 'currentImage';
+                    img.alt = 'Book cover preview';
+                    container.innerHTML = '';
+                    container.appendChild(img);
+                    const overlay = document.createElement('div');
+                    overlay.className = 'overlay';
+                    overlay.textContent = 'Change Image';
+                    container.appendChild(overlay);
+                    container.className = 'image-preview';
+                }
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends 'library_app/base.html' %}
+{% load static %}
+
+{% block title %}Delete Member | Library Management System{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #10b981;
+        --primary-dark: #059669;
+        --danger: #ef4444;
+        --danger-dark: #dc2626;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --radius: 1rem;
+        --radius-xl: 1.5rem;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        min-height: 100vh;
+        color: var(--gray-800);
+    }
+
+    .container {
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+        font-size: 2.75rem;
+        font-weight: 800;
+        background: linear-gradient(to right, var(--danger), #f87171);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .header p {
+        margin-top: 0.75rem;
+        font-size: 1.125rem;
+        color: var(--gray-600);
+    }
+
+    .delete-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-2xl);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .card-header {
+        background: linear-gradient(to right, var(--danger), #f87171);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .card-body {
+        padding: 2.5rem;
+        text-align: center;
+    }
+
+    .member-photo {
+        width: 11rem;
+        height: 11rem;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+        border: 5px solid white;
+        background: #fee2e2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .member-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .member-photo .placeholder {
+        color: var(--danger);
+        font-size: 3.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .member-photo .placeholder span {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+
+    .member-name {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .member-details {
+        background: var(--gray-50);
+        padding: 1rem;
+        border-radius: var(--radius);
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+        color: var(--gray-700);
+    }
+
+    .member-details p {
+        margin: 0.5rem 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-active {
+        background: #d1fae5;
+        color: var(--primary);
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: var(--danger);
+    }
+
+    .btn-group {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.875rem 2rem;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 0.75rem;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        border: none;
+        min-width: 160px;
+    }
+
+    .btn-cancel {
+        background: white;
+        color: var(--gray-700);
+        border: 2px solid var(--gray-300);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-cancel:hover {
+        background: var(--gray-50);
+        border-color: var(--gray-400);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-delete {
+        background: linear-gradient(to right, var(--danger), #f87171);
+        color: white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-delete:hover {
+        background: linear-gradient(to right, var(--danger-dark), #ef4444);
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .btn-delete:active {
+        transform: translateY(0) scale(0.98);
+    }
+
+    @media (max-width: 640px) {
+        .member-photo {
+            width: 9rem;
+            height: 9rem;
+        }
+        .btn-group {
+            flex-direction: column;
+        }
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Delete Member</h1>
+        <p>This action cannot be undone</p>
+    </div>
+
+    <!-- Delete Card -->
+    <div class="delete-card">
+        <div class="card-header">
+            Confirm Deletion
+        </div>
+        <div class="card-body">
+            <!-- Member Photo -->
+            <div class="member-photo">
+                {% if member.photo %}
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}">
+                {% else %}
+                    <div class="placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span>No Photo</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Member Info -->
+            <h2 class="member-name">{{ member.name }}</h2>
+            <div class="member-details">
+                <p><strong>Student ID:</strong> {{ member.student_id }}</p>
+                <p><strong>Email:</strong> {{ member.email|default:"—" }}</p>
+                <p><strong>Phone:</strong> {{ member.phone|default:"—" }}</p>
+                <p><strong>Status:</strong> 
+                    <span class="status-badge {% if member.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if member.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </p>
+                <p><strong>Joined:</strong> {{ member.date_joined|date:"d M Y" }}</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <div class="btn-group">
+                    <a href="{% url 'member_list' %}" class="btn btn-cancel">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-delete">
+                        Yes, Delete Member
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

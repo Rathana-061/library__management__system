@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+    
+    <!-- Background -->
+    <div class="background">
+        <div class="stars" id="stars"></div>
+        <div class="shooting-star"></div>
+    </div>
+
+    <!-- Login Form -->
+    <div class="login-container">
+        <h2 class="login-title">Login</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="color: red; margin-bottom: 15px;">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="input-group">
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div style="color: red; font-size: 12px;">{{ form.username.errors.0 }}</div>
+                {% endif %}
+                <i class="fas fa-user input-icon"></i>
+            </div>
+            
+            <div class="input-group">
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <div style="color: red; font-size: 12px;">{{ form.password.errors.0 }}</div>
+                {% endif %}
+                <i class="fas fa-lock input-icon"></i>
+            </div>
+            
+            <div class="options">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember_me">
+                    <span>Remember me</span>
+                </label>
+                <a href="#" class="forgot-password">Forgot Password?</a>
+            </div>
+            
+            <button type="submit" class="login-btn"> <a href= "{% url 'dashboard' %}" style="text-decoration:none; color:white;">Login</a><button>
+            
+            <p style="">Don't have an account? <a href="{% url 'register' %}">Rigister</a></p>
+        </form>
+    </div>
+
+    <script>
+        // Generate random stars
+        const starsContainer = document.getElementById('stars');
+        const starCount = 150;
+
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            
+            const size = Math.random() * 2 + 1;
+            const x = Math.random() * 100;
+            const y = Math.random() * 70;
+            const duration = Math.random() * 3 + 2;
+            const delay = Math.random() * 3;
+            
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${x}%`;
+            star.style.top = `${y}%`;
+            star.style.animationDuration = `${duration}s`;
+            star.style.animationDelay = `${delay}s`;
+            
+            starsContainer.appendChild(star);
+        }
+
+        // Shooting star animation reset
+        const shootingStar = document.querySelector('.shooting-star');
+        shootingStar.addEventListener('animationend', () => {
+            setTimeout(() => {
+                shootingStar.style.animation = 'none';
+                void shootingStar.offsetWidth; // Trigger reflow
+                shootingStar.style.animation = 'shoot 4s linear infinite';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

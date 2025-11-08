@@ -1,0 +1,394 @@
+{% extends 'library_app/base.html' %}
+{% load static %}
+
+{% block title %}Member List | Library Management System{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #10b981;
+        --primary-dark: #059669;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+        --radius: 0.75rem;
+        --radius-lg: 1rem;
+        --transition: all 0.2s ease-in-out;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        min-height: 100vh;
+        color: var(--gray-800);
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .header {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .header { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+
+    .header h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        background: linear-gradient(to right, var(--primary), #34d399);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(to right, var(--primary), #34d399);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 9999px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .btn-add:hover {
+        background: linear-gradient(to right, var(--primary-dark), #10b981);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        color: white;
+        text-decoration: none;
+    }
+
+    .search-form {
+        margin-bottom: 2rem;
+    }
+
+    .search-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    @media (min-width: 640px) {
+        .search-box { flex-direction: row; }
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: var(--radius);
+        background-color: white;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+    }
+
+    .search-btn {
+        padding: 0.875rem 1.5rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .search-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .table-container {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th {
+        background: linear-gradient(to right, var(--primary), #34d399);
+        color: white;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: 0.95rem;
+    }
+
+    .table tr:hover {
+        background-color: #f0fdf4;
+        transition: var(--transition);
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 80px;
+    }
+
+    .status-active {
+        background: #d1fae5;
+        color: var(--success);
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: var(--danger);
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+        min-width: 60px;
+    }
+
+    .btn-edit {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .btn-edit:hover {
+        background: #bfdbfe;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: var(--danger);
+    }
+
+    .btn-delete:hover {
+        background: #fecaca;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .btn-view {
+        background: #fef3c7;
+        color: var(--warning);
+    }
+
+    .btn-view:hover {
+        background: #fde68a;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--gray-600);
+        font-size: 1.1rem;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .page-link {
+        padding: 0.75rem 1rem;
+        background: white;
+        color: var(--gray-700);
+        border: 1.5px solid var(--gray-300);
+        border-radius: 0.5rem;
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .page-link:hover {
+        background: var(--gray-50);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .page-current {
+        padding: 0.75rem 1rem;
+        background: linear-gradient(to right, var(--primary), #34d399);
+        color: white;
+        border-radius: 0.5rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .table th, .table td {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        .action-btn { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+    }
+</style>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>
+            Member List
+        </h1>
+        <a href="{% url 'add_member' %}" class="btn-add">
+            Add New Member
+        </a>
+    </div>
+
+    <!-- Search Form -->
+    <form method="GET" class="search-form">
+        <div class="search-box">
+            <input type="text" name="search" value="{{ request.GET.search }}" 
+                   placeholder="Search by name, student ID, or email..." class="search-input">
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Student ID</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if members %}
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="font-semibold">{{ member.name }}</td>
+                        <td>{{ member.student_id }}</td>
+                        <td>{{ member.email|default:"—" }}</td>
+                        <td>{{ member.phone|default:"—" }}</td>
+                        <td class="text-center">
+                            {% if member.is_active %}
+                                <span class="status-badge status-active">Active</span>
+                            {% else %}
+                                <span class="status-badge status-inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'edit_member' member.id %}" class="action-btn btn-edit">Edit</a>
+                            <a href="{% url 'delete_member' member.id %}" 
+                               onclick="return confirm('Are you sure you want to delete &quot;{{ member.name }}&quot;?')"
+                               class="action-btn btn-delete">Delete</a>
+                            <a href="{% url 'member_detail' member.id %}" class="action-btn btn-view">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="no-data">
+                            <p>No members found.</p>
+                            <p class="text-sm mt-2">Try adjusting your search or add a new member.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if members.has_other_pages %}
+    <nav class="pagination">
+        {% if members.has_previous %}
+            <a href="?page={{ members.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
+               class="page-link">Previous</a>
+        {% endif %}
+
+        <span class="page-current">
+            Page {{ members.number }} of {{ members.paginator.num_pages }}
+        </span>
+
+        {% if members.has_next %}
+            <a href="?page={{ members.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
+               class="page-link">Next</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

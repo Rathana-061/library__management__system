@@ -1,0 +1,281 @@
+{% extends 'library_app/base.html' %}
+{% load static %}
+
+{% block title %}Delete Book | Library Management System{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #4f46e5;
+        --primary-dark: #4338ca;
+        --danger: #ef4444;
+        --danger-dark: #dc2626;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --radius: 1rem;
+        --radius-xl: 1.5rem;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        min-height: 100vh;
+        color: var(--gray-800);
+    }
+
+    .container {
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+        font-size: 2.75rem;
+        font-weight: 800;
+        background: linear-gradient(to right, var(--danger), #f87171);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .header p {
+        margin-top: 0.75rem;
+        font-size: 1.125rem;
+        color: var(--gray-600);
+    }
+
+    .delete-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-2xl);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .card-header {
+        background: linear-gradient(to right, var(--danger), #f87171);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .card-body {
+        padding: 2.5rem;
+        text-align: center;
+    }
+
+    .book-cover {
+        width: 11rem;
+        height: 15rem;
+        margin: 0 auto 1.5rem;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+        border: 4px solid white;
+        background: #fee2e2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .book-cover .placeholder {
+        color: var(--danger);
+        font-size: 3rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .book-cover .placeholder span {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+
+    .book-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .book-details {
+        background: var(--gray-50);
+        padding: 1rem;
+        border-radius: var(--radius);
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+        color: var(--gray-700);
+    }
+
+    .book-details p {
+        margin: 0.5rem 0;
+    }
+
+    .btn-group {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.875rem 2rem;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 0.75rem;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        border: none;
+        min-width: 160px;
+    }
+
+    .btn-cancel {
+        background: white;
+        color: var(--gray-700);
+        border: 2px solid var(--gray-300);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-cancel:hover {
+        background: var(--gray-50);
+        border-color: var(--gray-400);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-delete {
+        background: linear-gradient(to right, var(--danger), #f87171);
+        color: white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-delete:hover {
+        background: linear-gradient(to right, var(--danger-dark), #ef4444);
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .btn-delete:active {
+        transform: translateY(0) scale(0.98);
+    }
+
+    @media (max-width: 640px) {
+        .book-cover {
+            width: 9rem;
+            height: 13rem;
+        }
+        .btn-group {
+            flex-direction: column;
+        }
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Delete Book</h1>
+        <p>This action cannot be undone</p>
+    </div>
+
+    <!-- Delete Card -->
+    <div class="delete-card">
+        <div class="card-header">
+            Confirm Deletion
+        </div>
+        <div class="card-body">
+            {% comment %} <!-- Book Cover -->
+            <div class="book-cover">
+                {% if book.image %}
+                    <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                {% else %}
+                    <div class="placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                        <span>No Cover</span>
+                    </div>
+                {% endif %}
+            </div> {% endcomment %}
+
+            <!-- Book Info -->
+            <h2 class="book-title">"{{ book.title }}"</h2>
+            <div class="book-details">
+                <p><strong>Author:</strong> {{ book.author|default:"Unknown" }}</p>
+                <p><strong>ISBN:</strong> {{ book.isbn|default:"—" }}</p>
+                <p><strong>Category:</strong> {{ book.category|default:"—" }}</p>
+                <p><strong>Status:</strong> 
+                    <span style="color: {% if book.is_available %}#10b981{% else %}#ef4444{% endif %}; font-weight: 600;">
+                        {% if book.is_available %}Available{% else %}Borrowed{% endif %}
+                    </span>
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <div class="btn-group">
+                    <a href="{% url 'book_list' %}" class="btn btn-cancel">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-delete">
+                        Yes, Delete Book
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
